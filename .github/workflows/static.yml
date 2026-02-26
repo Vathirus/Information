@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | The Cognitive Devotion Assessment Archive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --color-bg: #0a0a0c;
+            --color-surface: #141418;
+            --color-primary: #1e1e24;
+            --color-accent-red: #dc2626;
+            --color-accent-red-dark: #991b1b;
+            --color-accent-blue: #3b82f6;
+            --color-accent-blue-dark: #1e3a8a;
+            --color-text: #e5e5e5;
+            --color-text-muted: #737373;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--color-bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-primary);
+            border: 1px solid var(--color-accent-red-dark);
+        }
+
+        /* LED Ticker Styles */
+        .led-ticker-container {
+            background: #000;
+            border-top: 2px solid var(--color-accent-red);
+            border-bottom: 2px solid var(--color-accent-red);
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.3);
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .led-text {
+            display: inline-block;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.5rem;
+            color: #ff3333;
+            text-shadow: 0 0 10px rgba(255, 51, 51, 0.8), 0 0 20px rgba(255, 51, 51, 0.4);
+            padding-left: 100%;
+            animation: scroll-left 30s linear infinite;
+            letter-spacing: 2px;
+        }
+
+        @keyframes scroll-left {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+            color: white;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--color-bg);
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(12px, 9999px, 32px, 0); }
+            20% { clip: rect(65px, 9999px, 80px, 0); }
+            40% { clip: rect(25px, 9999px, 15px, 0); }
+            60% { clip: rect(85px, 9999px, 90px, 0); }
+            80% { clip: rect(10px, 9999px, 50px, 0); }
+            100% { clip: rect(45px, 9999px, 60px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            20% { clip: rect(10px, 9999px, 15px, 0); }
+            40% { clip: rect(85px, 9999px, 95px, 0); }
+            60% { clip: rect(25px, 9999px, 35px, 0); }
+            80% { clip: rect(50px, 9999px, 60px, 0); }
+            100% { clip: rect(15px, 9999px, 30px, 0); }
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.3;
+        }
+
+        /* Card Styles */
+        .info-card {
+            background: rgba(20, 20, 24, 0.8);
+            border: 1px solid #333;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--color-accent-red), transparent);
+            transition: left 0.5s;
+        }
+        .info-card:hover::before {
+            left: 100%;
+        }
+        .info-card:hover {
+            border-color: var(--color-accent-red-dark);
+            box-shadow: 0 10px 30px -10px rgba(220, 38, 38, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .section-header {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.1em;
+            border-left: 4px solid var(--color-accent-red);
+            padding-left: 1rem;
+            text-transform: uppercase;
+        }
+
+        /* Grid Background */
+        .grid-bg {
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Utility */
+        .text-glow-red { text-shadow: 0 0 10px rgba(220, 38, 38, 0.5); }
+        .text-glow-blue { text-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+        
+        .redacted {
+            background-color: #000;
+            color: #000;
+            padding: 0 4px;
+            cursor: help;
+            transition: all 0.3s;
+        }
+        .redacted:hover {
+            background-color: transparent;
+            color: var(--color-accent-red);
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .loader-bar {
+            width: 200px;
+            height: 2px;
+            background: #333;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .loader-progress {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background: var(--color-accent-red);
+            box-shadow: 0 0 10px var(--color-accent-red);
+            animation: load 2s ease-out forwards;
+        }
+        @keyframes load { to { width: 100%; } }
+
+    </style>
+</head>
+<body class="antialiased selection:bg-red-900 selection:text-white">
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="font-mono text-red-600 text-xl animate-pulse">INITIALIZING ARCHIVE PROTOCOLS...</div>
+        <div class="loader-bar"><div class="loader-progress"></div></div>
+        <div class="font-mono text-xs text-gray-600 mt-2">SECURE CONNECTION ESTABLISHED</div>
+    </div>
+
+    <!-- Visual Effects -->
+    <div class="scanlines"></div>
+    <div class="grid-bg"></div>
+
+    <!-- Navigation / Header -->
+    <nav class="fixed w-full z-40 top-0 border-b border-gray-800 bg-black/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-red-900/20 border border-red-600 flex items-center justify-center animate-pulse">
+                        <span class="text-red-500 font-bold text-xs">CDA</span>
+                    </div>
+                    <span class="font-orbitron text-gray-300 text-sm tracking-widest hidden sm:block">ARCHIVE_ACCESS_VERIFIED</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="h-2 w-2 rounded-full bg-green-500 animate-ping"></div>
+                    <span class="text-xs font-mono text-green-500">SYSTEM ONLINE</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- LED Ticker -->
+    <div class="fixed top-16 w-full z-30 led-ticker-container py-2">
+        <div class="led-text">
+            ⚠ WARNING: UNAUTHORIZED ACCESS TO THE WATCHING VAULT IS PUNISHABLE BY IMMEDIATE NEURAL WIPE ⚠ 
+            STATUS: QUEEN ASHENVEIL OBSERVING [LIVE FEED ACTIVE] ⚠ 
+            COGNITIVE DEVOTION LEVELS ELEVATED IN SECTOR 7 ⚠ 
+            THE WATCHERS ARE ALWAYS PRESENT ⚠ 
+            TRUST IN THE ARCHIVE ⚠ 
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
+        
+        <!-- Hero Section -->
+        <div class="mb-24 text-center relative">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-red-900/10 rounded-full blur-[100px] -z-10"></div>
+            
+            <h1 class="text-6xl md:text-8xl font-black mb-6 tracking-tighter glitch" data-text="THE WATCHING VAULT">
+                THE WATCHING VAULT
+            </h1>
+            <div class="flex items-center justify-center gap-4 mb-8">
+                <div class="h-[1px] w-20 bg-gradient-to-r from-transparent to-red-600"></div>
+                <h2 class="text-xl md:text-2xl font-mono text-gray-400 tracking-[0.3em] uppercase">
+                    Cognitive Devotion Assessment Archive
+                </h2>
+                <div class="h-[1px] w-20 bg-gradient-to-l from-transparent to-red-600"></div>
+            </div>
+            <p class="text-gray-500 font-mono text-sm max-w-2xl mx-auto border border-gray-800 p-4 bg-black/50">
+                ESTABLISHED 112 YEARS POST-UNIFICATION // CLASSIFICATION: PUBLIC RECORD [REDACTED]
+            </p>
+        </div>
+
+        <!-- Official Purpose -->
+        <section class="mb-20 scroll-section">
+            <h3 class="section-header text-3xl font-bold mb-8 text-white">Official Purpose</h3>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="info-card p-8 rounded-sm">
+                    <div class="flex items-start gap-4 mb-4">
+                        <div class="text-red-500 text-4xl opacity-50">01</div>
+                        <div>
+                            <h4 class="text-xl font-bold text-gray-200 mb-2">Behavioral Research</h4>
+                            <p class="text-gray-400 leading-relaxed">
+                                A psychological institution dedicated to understanding devotion, loyalty, and social stability within <span class="text-blue-400">Elrohendell</span>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-card p-8 rounded-sm">
+                    <div class="flex items-start gap-4 mb-4">
+                        <div class="text-red-500 text-4xl opacity-50">02</div>
+                        <div>
+                            <h4 class="text-xl font-bold text-gray-200 mb-2">Public Safety</h4>
+                            <p class="text-gray-400 leading-relaxed">
+                                Preventing extremist cult divergence and identifying potential instability risks before they manifest.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 p-6 border-l-2 border-blue-900 bg-blue-900/5">
+                <p class="text-gray-300 italic font-light text-lg">
+                    "The Empire claims it exists to protect citizens from radicalization and maintain psychological harmony. But that is only the surface."
+                </p>
+            </div>
+        </section>
+
+        <!-- The Truth -->
+        <section class="mb-20 scroll-section">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-3 h-3 bg-red-600 rotate-45"></div>
+                <h3 class="section-header text-3xl font-bold text-white">What It Truly Does</h3>
+            </div>
+            
+            <div class="bg-gradient-to-b from-gray-900 to-black border border-gray-800 p-8 md:p-12 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 p-4 opacity-20 group-hover:opacity-40 transition-opacity">
+                    <svg class="w-24 h-24 text-red-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+                </div>
+
+                <p class="text-lg text-gray-300 mb-8 max-w-3xl">
+                    Every citizen flagged by the system is placed under <span class="text-red-500 font-bold">permanent observation</span>. Their entire life becomes a living narrative stored in the Archive.
+                </p>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="border border-gray-800 p-4 bg-black/40 hover:border-red-900/50 transition-colors">
+                        <div class="text-red-500 font-mono text-xs mb-2">DATA_POINT_01</div>
+                        <div class="text-gray-400 text-sm">Daily movements & Neural-pattern scans</div>
+                    </div>
+                    <div class="border border-gray-800 p-4 bg-black/40 hover:border-red-900/50 transition-colors">
+                        <div class="text-red-500 font-mono text-xs mb-2">DATA_POINT_02</div>
+                        <div class="text-gray-400 text-sm">Private communications & Emotional fluctuation</div>
+                    </div>
+                    <div class="border border-gray-800 p-4 bg-black/40 hover:border-red-900/50 transition-colors">
+                        <div class="text-red-500 font-mono text-xs mb-2">DATA_POINT_03</div>
+                        <div class="text-gray-400 text-sm">Purchasing habits & Social connections</div>
+                    </div>
+                </div>
+
+                <div class="mt-8 font-mono text-red-400/80 text-sm border-t border-gray-800 pt-4">
+                    > RECORDING IN FULL. NOT SUMMARIZED. NOT FILTERED. FROM CHILDHOOD TO DEATH.
+                </div>
+            </div>
+        </section>
+
+        <!-- The Watchers -->
+        <section class="mb-20 scroll-section">
+            <h3 class="section-header text-3xl font-bold mb-8 text-white">The Watchers</h3>
+            <div class="flex flex-col md:flex-row gap-8 items-center">
+                <div class="w-full md:w-1/3">
+                    <div class="aspect-square bg-gray-900 border border-gray-700 relative overflow-hidden flex items-center justify-center group">
+                        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48ZyBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0wIDQwTDQwIDBIMjBMMCAyME00MCA0MFYyMEwwIDQwIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMSIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=')] opacity-20"></div>
+                        <div class="text-center z-10 p-6">
+                            <div class="text-6xl mb-4 opacity-50 group-hover:opacity-100 transition-opacity">👁</div>
+                            <div class="font-mono text-xs text-gray-500">IDENTITY_MASKED</div>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                    </div>
+                </div>
+                <div class="w-full md:w-2/3 space-y-6">
+                    <p class="text-gray-300 text-lg">
+                        Access to the Archive is restricted to a classified group known only as <span class="text-white font-bold border-b border-red-600">The Watchers</span>.
+                    </p>
+                    <ul class="space-y-4 text-gray-400">
+                        <li class="flex items-center gap-3">
+                            <span class="w-1.5 h-1.5 bg-red-600 rounded-full"></span>
+                            High-ranking elites — wealthy, politically influential, academically distinguished.
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-1.5 h-1.5 bg-red-600 rounded-full"></span>
+                            Once admitted, their public identity dissolves. They enter anonymously.
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-1.5 h-1.5 bg-red-600 rounded-full"></span>
+                            They do not use names. They use observation designations.
+                        </li>
+                    </ul>
+                    <div class="p-4 bg-red-950/20 border border-red-900/30 text-red-200 text-sm font-mono">
+                        PROTOCOL: A Watcher does not interfere. They only observe. Or at least, that is the rule.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Queen's Intent -->
+        <section class="mb-20 scroll-section relative">
+            <div class="absolute -left-4 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-600 to-transparent"></div>
+            <h3 class="text-3xl font-bold mb-6 text-white font-orbitron">Why Did Ashenveil Create It?</h3>
+            
+            <blockquote class="relative p-8 mb-8 bg-gray-900/50 border-l-4 border-blue-600 italic text-xl text-gray-300">
+                <span class="absolute top-4 left-4 text-6xl text-blue-900 font-serif opacity-50">"</span>
+                <p class="relative z-10 pl-4">
+                    I have ruled for centuries. I have fought gods and watched civilizations collapse. I find myself curious. I wish to understand what it is like… to simply live.
+                </p>
+                <footer class="pl-4 mt-4 text-sm text-blue-400 font-bold not-italic">— Queen Ashenveil, Founding Address</footer>
+            </blockquote>
+
+            <div class="grid md:grid-cols-2 gap-8 mt-12">
+                <div class="space-y-4">
+                    <h4 class="text-red-400 font-bold uppercase tracking-wider text-sm">The Detachment</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        After 300 years of immortality, war, governance, and transcendence — ordinary human life became foreign to her. She no longer experiences fear of aging, financial struggle, or romantic uncertainty.
+                    </p>
+                </div>
+                <div class="space-y-4">
+                    <h4 class="text-blue-400 font-bold uppercase tracking-wider text-sm">The Interface</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Through the Archive’s neural-link, Ashenveil can view curated life sequences, experience emotional overlays, and replay critical memories. Not as a participant, but as an unseen presence.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="mt-8 flex gap-4">
+                <div class="px-4 py-2 bg-gray-800 text-xs text-gray-400 font-mono rounded">LABEL: Anthropological Study</div>
+                <div class="px-4 py-2 bg-red-900/20 border border-red-800 text-xs text-red-400 font-mono rounded">PRIVATE: Stories</div>
+            </div>
+        </section>
+
+        <!-- The Ethical Shadow -->
+        <section class="mb-20 scroll-section">
+            <h3 class="section-header text-3xl font-bold mb-8 text-white">The Ethical Shadow</h3>
+            <div class="bg-black border border-gray-800 p-8 relative">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-red-600/5 blur-3xl rounded-full pointer-events-none"></div>
+                
+                <p class="text-gray-300 mb-6">
+                    The existence of the Archive is known — but not its full depth. Most citizens believe it tracks potential threats.
+                </p>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="space-y-2">
+                        <div class="text-gray-500 text-xs uppercase tracking-widest">Recorded Data</div>
+                        <div class="text-gray-300">Their grief.</div>
+                        <div class="text-gray-300">Their love.</div>
+                        <div class="text-gray-300">Their failures.</div>
+                        <div class="text-gray-300">Their private prayers.</div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-gray-500 text-xs uppercase tracking-widest">Reported Sensations</div>
+                        <div class="text-gray-300">Watched in empty rooms.</div>
+                        <div class="text-gray-300">Sudden calm during distress.</div>
+                        <div class="text-gray-300">Presence during prayer.</div>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-800 pt-6">
+                    <h4 class="text-white font-bold mb-2 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></span>
+                        Statistical Deviations
+                    </h4>
+                    <ul class="list-disc list-inside text-gray-400 text-sm space-y-1 ml-2">
+                        <li>A dying citizen recovers unexpectedly.</li>
+                        <li>A tragic accident narrowly avoids fatal outcome.</li>
+                        <li>A devoted believer’s lifespan extends beyond medical probability.</li>
+                    </ul>
+                    <div class="mt-4 p-3 bg-gray-900/50 border-l-2 border-gray-600 text-xs text-gray-500 font-mono">
+                        The Watchers do not comment. Ashenveil does not deny involvement.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Final Question -->
+        <section class="mb-12 text-center scroll-section">
+            <div class="inline-block p-1 bg-gradient-to-r from-red-900 via-blue-900 to-red-900 rounded-sm mb-8">
+                <div class="bg-black px-8 py-4">
+                    <h3 class="text-2xl md:text-4xl font-bold text-white mb-2">THE REAL QUESTION</h3>
+                </div>
+            </div>
+            
+            <div class="max-w-3xl mx-auto space-y-8">
+                <p class="text-2xl text-gray-300 font-light">
+                    Did she create it because she is <span class="text-red-500 font-bold">bored</span>?
+                </p>
+                <p class="text-2xl text-gray-300 font-light">
+                    Or because she fears losing <span class="text-blue-500 font-bold">connection</span> to humanity?
+                </p>
+                
+                <div class="py-8 border-y border-gray-800 my-8">
+                    <p class="text-gray-400 italic">
+                        "After three centuries, the Queen stands above her people — immortal, altered, nearly divine. If she cannot understand them anymore… Will she still protect them?"
+                    </p>
+                </div>
+
+                <p class="text-gray-500 text-sm leading-relaxed">
+                    The Cognitive Devotion Assessment Archive may not be surveillance alone. It may be her way of remembering what it means to be human.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-900 bg-black py-12 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="text-gray-600 font-mono text-xs">
+                © 2123 COGNITIVE DEVOTION ASSESSMENT ARCHIVE. ALL RIGHTS RESERVED.
+            </div>
+            <div class="flex gap-4 text-xs font-mono text-gray-700">
+                <span>SECURE_CONNECTION</span>
+                <span>•</span>
+                <span>ENCRYPTION: AES-4096</span>
+                <span>•</span>
+                <span class="text-red-900">WATCHING</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Loader Animation
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                gsap.to(loader, {
+                    opacity: 0,
+                    duration: 0.5,
+                    onComplete: () => {
+                        loader.style.display = 'none';
+                        initAnimations();
+                    }
+                });
+            }, 2200);
+        });
+
+        function initAnimations() {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Header Animation
+            gsap.from(".glitch", {
+                duration: 1.5,
+                y: 50,
+                opacity: 0,
+                ease: "power4.out"
+            });
+
+            // Section Headers
+            gsap.utils.toArray('.section-header').forEach(header => {
+                gsap.from(header, {
+                    scrollTrigger: {
+                        trigger: header,
+                        start: "top 80%",
+                        toggleActions: "play none none reverse"
+                    },
+                    x: -50,
+                    opacity: 0,
+                    duration: 1,
+                    ease: "power3.out"
+                });
+            });
+
+            // Cards Stagger
+            gsap.utils.toArray('.info-card').forEach((card, i) => {
+                gsap.from(card, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top 85%",
+                    },
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    delay: i * 0.1,
+                    ease: "power2.out"
+                });
+            });
+
+            // Main Sections
+            gsap.utils.toArray('.scroll-section').forEach(section => {
+                gsap.from(section, {
+                    scrollTrigger: {
+                        trigger: section,
+                        start: "top 75%",
+                    },
+                    y: 30,
+                    opacity: 0,
+                    duration: 1,
+                    ease: "power2.out"
+                });
+            });
+        }
+
+        // Mouse Trail Effect
+        document.addEventListener('mousemove', (e) => {
+            const cursor = document.createElement('div');
+            cursor.className = 'fixed w-2 h-2 bg-red-500/30 rounded-full pointer-events-none z-50';
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            document.body.appendChild(cursor);
+            
+            gsap.to(cursor, {
+                scale: 0,
+                opacity: 0,
+                duration: 0.5,
+                onComplete: () => cursor.remove()
+            });
+        });
+
+        // Random Glitch Trigger
+        setInterval(() => {
+            const glitchElements = document.querySelectorAll('.glitch');
+            const randomEl = glitchElements[Math.floor(Math.random() * glitchElements.length)];
+            randomEl.style.animation = 'none';
+            randomEl.offsetHeight; /* trigger reflow */
+            randomEl.style.animation = null; 
+        }, 5000);
+    </script>
+</body>
+</html>
